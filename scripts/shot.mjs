@@ -1,0 +1,11 @@
+import { chromium, devices } from "@playwright/test";
+const [,, url, out, mode="mobile", theme="light", wait="2500"] = process.argv;
+const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", args: ["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"] });
+const ctx = await browser.newContext(mode === "mobile" ? { ...devices["iPhone 13"], colorScheme: theme } : { viewport: { width: 1440, height: 900 }, colorScheme: theme });
+const page = await ctx.newPage();
+const logs=[]; page.on("console", m => { if (m.type()==="error"||m.type()==="warning") logs.push(m.type()+": "+m.text()); }); page.on("pageerror", e => logs.push("pageerror: "+e.message));
+await page.goto(url, { waitUntil: "networkidle" });
+await page.waitForTimeout(Number(wait));
+await page.screenshot({ path: out, fullPage: false });
+console.log(logs.slice(0,10).join("\n"));
+await browser.close();
