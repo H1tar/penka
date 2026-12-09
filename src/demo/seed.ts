@@ -20,7 +20,7 @@ const { demoPhoto } = await import("./png");
 
 await purgeDemo();
 const current = await loadSettings();
-await saveSettings({ company: DEMO_COMPANY, pricing: current.pricing, game: current.game });
+await saveSettings({ company: DEMO_COMPANY, pricing: current.pricing });
 
 for (const u of DEMO_USERS) await createUser({ ...u, isDemo: true });
 

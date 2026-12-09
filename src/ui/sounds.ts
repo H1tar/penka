@@ -5,7 +5,7 @@
  *  cvak     – volba parametru
  *  splouch  – odeslaná poptávka
  *  pena     – drhnutí ve hře (krátký šum)
- *  cink     – vyčištěno / bonus
+ *  cink     – odesláno
  *  uh       – chyba ve formuláři
  */
 export type SoundName = "bublinka" | "cvak" | "splouch" | "pena" | "cink" | "uh";

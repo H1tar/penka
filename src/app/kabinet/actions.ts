@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { CATALOG, ITEM_KINDS } from "@/domain/catalog";
 import { companySchema } from "@/domain/company";
-import { gameSettingsSchema } from "@/domain/game";
 import { ORDER_STATUSES } from "@/domain/order-status";
 import { normalizePricing, pricingConfigSchema, type PricingConfig } from "@/domain/pricing-config";
 import { createSession, destroySession, requireUser } from "@/server/auth/session";
@@ -148,25 +147,6 @@ export async function saveCompanyAction(_: ActionState, fd: FormData): Promise<A
   return { ok: true, message: "Údaje o firmě uloženy." };
 }
 
-/* ---------- Hra ---------- */
-
-export async function saveGameAction(_: ActionState, fd: FormData): Promise<ActionState> {
-  await requireUser("owner");
-  const n = (k: string) => Number(String(fd.get(k) ?? "").replace(/\s/g, ""));
-  const parsed = gameSettingsSchema.safeParse({
-    enabled: fd.get("enabled") === "on",
-    bonusEnabled: fd.get("bonusEnabled") === "on",
-    bonusAmount: n("bonusAmount"),
-    validityDays: n("validityDays"),
-    minOrderForRedeem: n("minOrderForRedeem"),
-    maxPerPhonePerYear: n("maxPerPhonePerYear"),
-    winThreshold: n("winThreshold"),
-  });
-  if (!parsed.success) return { message: "Zkontrolujte označená pole.", fields: fieldErrors(parsed.error) };
-  await saveSettings({ game: parsed.data });
-  revalidatePath("/", "layout");
-  return { ok: true, message: "Nastavení hry uloženo." };
-}
 
 /* ---------- Přístupy ---------- */
 

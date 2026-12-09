@@ -11,7 +11,6 @@ import { db } from "../db/client";
 import { orderEvents, orderPhotos, orders } from "../db/schema";
 import { getSettings } from "../repositories/settings";
 import { customerOrderReceived, customerStatusChanged, ownerNewOrder } from "../templates/emails";
-import { checkBonus, redeemBonus } from "./bonus";
 
 export class OrderError extends Error {
   constructor(
@@ -56,12 +55,7 @@ export async function createOrder(input: OrderInput, photos: Buffer[]): Promise<
   });
 
   const { pricing, company } = await getSettings();
-  let quote = calculateQuote(input.items, pricing);
-  if (input.bonusCode) {
-    const b = await checkBonus(input.bonusCode, { phone: input.customer.phone, orderTotal: quote.total });
-    if (!b.ok) throw new OrderError(b.reason, "bonusCode");
-    quote = calculateQuote(input.items, pricing, { bonusDiscount: b.amount });
-  }
+  const quote = calculateQuote(input.items, pricing);
 
   if (quote.hasPhotoEstimate && photos.length === 0) {
     throw new OrderError("U položky, kterou oceňujeme podle fotky, přiložte prosím alespoň jednu fotku.", "photos");
@@ -92,7 +86,6 @@ export async function createOrder(input: OrderInput, photos: Buffer[]): Promise<
             items: input.items,
             estimate: quote,
             needsPhotoEstimate: quote.hasPhotoEstimate,
-            bonusCode: input.bonusCode ?? null,
             isDemo,
           })
           .onConflictDoNothing()
@@ -106,9 +99,6 @@ export async function createOrder(input: OrderInput, photos: Buffer[]): Promise<
       if (!inserted) throw new OrderError("Objednávku se nepodařilo uložit. Zkuste to prosím znovu.");
       if (stored.length) {
         await tx.insert(orderPhotos).values(stored.map((s) => ({ orderId: inserted.id, storageKey: s.key, mimeType: s.mime, sizeBytes: s.size, isDemo })));
-      }
-      if (input.bonusCode && !(await redeemBonus(tx, input.bonusCode, inserted.id))) {
-        throw new OrderError("Kód už byl mezitím použit.", "bonusCode");
       }
       await tx.insert(orderEvents).values({ orderId: inserted.id, type: "created", data: { total: quote.total, photos: stored.length } });
       return { order: inserted, created: true };

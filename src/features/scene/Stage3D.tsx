@@ -6,7 +6,7 @@ import { Box3, CanvasTexture, SRGBColorSpace, Vector3, type Group } from "three"
 import type { ItemKind } from "@/domain/catalog";
 import { useTheme } from "@/ui/Preferences";
 import type { DeviceProfile } from "./device";
-import { Furniture, type FurnitureProps } from "./Furniture";
+import { Furniture } from "./Furniture";
 
 /** Menší kusy nábytku nechceme „nafouknout“ přes celou scénu. */
 const MARGIN: Record<ItemKind, number> = { sofa: 1.15, mattress: 1.2, armchair: 1.5, chair: 2, other: 2.4 };
@@ -17,7 +17,6 @@ export interface Stage3DProps {
   device: DeviceProfile;
   showLabels?: boolean;
   interactive?: boolean;
-  surfaceSlot?: FurnitureProps["surfaceSlot"];
   onReady?: () => void;
   children?: ReactNode;
 }
@@ -90,7 +89,7 @@ function FootShadow({ target, deps, opacity }: { target: RefObject<Group | null>
   );
 }
 
-export default function Stage3D({ kind, params, device, showLabels = true, interactive = true, surfaceSlot, onReady, children }: Stage3DProps) {
+export default function Stage3D({ kind, params, device, showLabels = true, interactive = true, onReady, children }: Stage3DProps) {
   const theme = useTheme();
   const deps = `${kind}:${JSON.stringify(params)}`;
   const model = useRef<Group>(null);
@@ -112,7 +111,7 @@ export default function Stage3D({ kind, params, device, showLabels = true, inter
         <Refit deps={deps} />
         <Appear deps={deps} reduced={device.reducedMotion}>
           <group ref={model}>
-            <Furniture kind={kind} params={params} showLabels={showLabels} surfaceSlot={surfaceSlot} />
+            <Furniture kind={kind} params={params} showLabels={showLabels} />
           </group>
         </Appear>
       </Bounds>

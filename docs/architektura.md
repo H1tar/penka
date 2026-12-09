@@ -13,7 +13,7 @@ src/
     adapters/    хранилище фото (локальный диск) и почта (outbox | smtp)
     auth/        пароли (scrypt), сессии (httpOnly cookie, HMAC)
     templates/   чешские тексты писем и документов
-  features/    UI по функциям: order (конфигуратор, форма), scene (3D), game, cabinet, pwa
+  features/    UI по функциям: order (конфигуратор, форма), scene (3D), cabinet, pwa
   ui/          общие компоненты: кнопки, поля, чипы, тема, звуки
   app/         маршруты: (web) — публичная часть, kabinet — кабинет, api — HTTP-эндпоинты
   demo/        демо-данные и скрипты seed/purge — бизнес-логика их не импортирует

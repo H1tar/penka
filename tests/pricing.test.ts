@@ -44,13 +44,13 @@ describe("calculateQuote", () => {
     expect(q.lines[0]!.needsPhotoEstimate).toBe(true);
   });
 
-  it("doprava zdarma od limitu a sleva nepřesáhne cenu", () => {
+  it("doprava zdarma od limitu", () => {
     const cfg: PricingConfig = { ...structuredClone(P), travelFee: 300, freeTravelFrom: 2000 };
     const small = calculateQuote([{ kind: "mattress", params: {}, extras: [], quantity: 2 }], cfg);
     expect(small.travelFee).toBe(300);
-    const big = calculateQuote([{ kind: "mattress", params: {}, extras: [], quantity: 3 }], cfg, { bonusDiscount: 99999 });
+    const big = calculateQuote([{ kind: "mattress", params: {}, extras: [], quantity: 3 }], cfg);
     expect(big.travelFee).toBe(0);
-    expect(big.total).toBe(0);
+    expect(big.total).toBe(big.itemsTotal);
   });
 });
 

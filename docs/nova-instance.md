@@ -8,7 +8,7 @@
 3. Отдельный `.env`: своя `DATABASE_URL`, `PUBLIC_BASE_URL`, новый `SESSION_SECRET`, свой `UPLOAD_DIR`, SMTP компании.
 4. `npm ci && npm run build && npm run db:migrate && npm run user:create -- …`
 5. DNS и HTTPS для домена компании.
-6. В кабинете: Firma (бренд, akcentová barva, IČO…), Ceník, Hra, Přístupy.
+6. В кабинете: Firma (бренд, akcentová barva, IČO…), Ceník, Přístupy.
 
 ## Оценка времени
 | Этап | Время |

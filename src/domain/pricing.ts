@@ -20,7 +20,6 @@ export interface Quote {
   itemsTotal: number;
   minimumOrderSurcharge: number;
   travelFee: number;
-  discount: number;
   /** Výsledná předběžná cena (bez položek oceňovaných podle fotky) */
   total: number;
   /** Alespoň jedna položka čeká na ocenění podle fotky → cena je „od“ */
@@ -29,16 +28,11 @@ export interface Quote {
   isComplete: boolean;
 }
 
-export interface QuoteOptions {
-  /** Sleva z bonusu (Kč), už ověřená serverem */
-  bonusDiscount?: number;
-}
-
 /**
  * Čistá funkce: z položek a ceníku spočítá předběžnou cenu.
  * Používá ji server při náhledu i při uložení objednávky – klient ceny nikdy neposílá.
  */
-export function calculateQuote(items: OrderItemInput[], pricing: PricingConfig, opts: QuoteOptions = {}): Quote {
+export function calculateQuote(items: OrderItemInput[], pricing: PricingConfig): Quote {
   const lines: QuoteLine[] = items.map((item) => priceLine(item, pricing));
   const priced = lines.filter((l) => l.total !== null);
   const itemsTotal = priced.reduce((s, l) => s + (l.total ?? 0), 0);
@@ -52,16 +46,13 @@ export function calculateQuote(items: OrderItemInput[], pricing: PricingConfig, 
   const travelFree = pricing.freeTravelFrom !== null && itemsTotal >= pricing.freeTravelFrom;
   const travelFee = lines.length > 0 && !travelFree ? pricing.travelFee : 0;
 
-  const beforeDiscount = itemsTotal + minimumOrderSurcharge + travelFee;
-  const discount = Math.min(Math.max(0, Math.round(opts.bonusDiscount ?? 0)), beforeDiscount);
 
   return {
     lines,
     itemsTotal,
     minimumOrderSurcharge,
     travelFee,
-    discount,
-    total: beforeDiscount - discount,
+    total: itemsTotal + minimumOrderSurcharge + travelFee,
     hasPhotoEstimate,
     isComplete: lines.length > 0 && !hasPhotoEstimate,
   };

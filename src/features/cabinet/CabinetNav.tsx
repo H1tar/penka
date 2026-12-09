@@ -10,7 +10,6 @@ const ITEMS = [
   { href: "/kabinet/poptavky", label: "Poptávky", short: "Poptávky", icon: "M4 6h16M4 12h16M4 18h10" },
   { href: "/kabinet/tarify", label: "Ceník", short: "Ceník", icon: "M3 12.5 12.5 3H20v7.5L10.5 20zM16 7.5h.01", owner: true },
   { href: "/kabinet/firma", label: "Firma", short: "Firma", icon: "M4 20V8l8-4 8 4v12M9 20v-6h6v6", owner: true },
-  { href: "/kabinet/hra", label: "Hra a bonusy", short: "Hra", icon: "M9 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM17.5 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z", owner: true },
   { href: "/kabinet/pristupy", label: "Přístupy", short: "Přístupy", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0", owner: true },
   { href: "/kabinet/system", label: "Systém", short: "Systém", icon: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19 12h2M3 12h2M12 3v2M12 19v2", owner: true },
 ];

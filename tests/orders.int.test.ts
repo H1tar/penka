@@ -4,14 +4,10 @@ import { orderInputSchema } from "@/domain/order-input";
 import { demoPhoto } from "@/demo/png";
 
 let svc: typeof import("@/server/services/orders");
-let bonus: typeof import("@/server/services/bonus");
-let settingsRepo: typeof import("@/server/repositories/settings");
 
 beforeAll(async () => {
   await import("./setup-db");
   svc = await import("@/server/services/orders");
-  bonus = await import("@/server/services/bonus");
-  settingsRepo = await import("@/server/repositories/settings");
 });
 
 const input = (key = randomUUID(), phone = "777 000 111") =>
@@ -54,19 +50,4 @@ describe("objednávky", () => {
     await expect(svc.updateOrder(r.order.id, { status: "confirmed", finalPrice: null, scheduledAt: null, agreementNote: null, internalNote: null, notifyCustomer: false }, randomUUID())).rejects.toThrow(/konečnou cenu/);
   });
 
-  it("bonus za hru: jeden na objednávku, uplatní se jednou a jen na stejný telefon", async () => {
-    await settingsRepo.loadSettings();
-    const r = await svc.createOrder(input(randomUUID(), "777 000 222"), []);
-    const c1 = await bonus.claimGameBonus(r.order.publicToken);
-    const c2 = await bonus.claimGameBonus(r.order.publicToken);
-    expect(c1.ok && c2.ok && c1.code === c2.code && c2.alreadyClaimed).toBe(true);
-    if (!c1.ok) return;
-
-    const wrongPhone = { ...input(randomUUID(), "777 000 333"), bonusCode: c1.code };
-    await expect(svc.createOrder(wrongPhone, [])).rejects.toThrow(/telefonní číslo/);
-
-    const ok = await svc.createOrder({ ...input(randomUUID(), "777 000 222"), bonusCode: c1.code }, []);
-    expect(ok.order.estimate.discount).toBe(c1.amount);
-    await expect(svc.createOrder({ ...input(randomUUID(), "777 000 222"), bonusCode: c1.code }, [])).rejects.toThrow(/použit/);
-  });
 });

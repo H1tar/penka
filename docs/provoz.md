@@ -25,7 +25,7 @@ npm run demo:purge          # если база раньше была в demo
 npm run user:create -- --email majitel@vase-firma.cz --name "Jméno Příjmení"
 npm start
 ```
-Затем войдите в кабинет и заполните: **Firma** (название, IČO, DIČ, адрес, телефон, часы, регион), **Ceník**, **Hra a bonusy**, **Přístupy** (сотрудники).
+Затем войдите в кабинет и заполните: **Firma** (название, IČO, DIČ, адрес, телефон, часы, регион), **Ceník**, **Přístupy** (сотрудники).
 
 ## 4. Почта
 - `outbox` — письма только сохраняются в таблицу `outbox` (видно в Systém). В demo всегда так.

@@ -38,7 +38,6 @@ export interface FurnitureProps {
   params: Record<string, string>;
   showLabels?: boolean;
   /** Pro hru: vrací reference povrchů, na které se kreslí skvrny */
-  surfaceSlot?: (part: "seat" | "back", size: { w: number; d: number; y: number; z: number }) => ReactNode;
 }
 
 export function Furniture(props: FurnitureProps) {
@@ -60,7 +59,7 @@ function fabricOf(params: Record<string, string>) {
   return FABRICS[params.material ?? "fabric"] ?? FABRICS.fabric!;
 }
 
-function Sofa({ params, showLabels, surfaceSlot }: FurnitureProps) {
+function Sofa({ params, showLabels }: FurnitureProps) {
   const corner = params.seats === "corner";
   const seats = corner ? 3 : Number(params.seats ?? 3);
   const f = fabricOf(params);
@@ -97,8 +96,6 @@ function Sofa({ params, showLabels, surfaceSlot }: FurnitureProps) {
       {legs.map((p, i) => (
         <Leg key={i} position={p} />
       ))}
-      {surfaceSlot?.("seat", { w: W - 0.04, d: 0.64, y: 0.505, z: 0.08 })}
-      {surfaceSlot?.("back", { w: W - 0.06, d: 0.34, y: 0.68, z: -0.118 })}
       {showLabels && (
         <>
           <Label position={[0, 0.62, 0.3]}>Sedák</Label>
@@ -111,7 +108,7 @@ function Sofa({ params, showLabels, surfaceSlot }: FurnitureProps) {
   );
 }
 
-function Armchair({ params, showLabels, surfaceSlot }: FurnitureProps) {
+function Armchair({ params, showLabels }: FurnitureProps) {
   const f = fabricOf(params);
   const type = params.type ?? "classic";
   const W = 0.62;
@@ -133,7 +130,6 @@ function Armchair({ params, showLabels, surfaceSlot }: FurnitureProps) {
       {[[-0.4, 0.36], [0.4, 0.36], [-0.4, -0.36], [0.4, -0.36]].map(([x, z], i) => (
         <Leg key={i} position={[x!, 0.05, z!]} />
       ))}
-      {surfaceSlot?.("seat", { w: W - 0.06, d: 0.62, y: 0.525, z: 0.08 })}
       {showLabels && (
         <>
           <Label position={[0, 0.62, 0.32]}>Sedák</Label>
@@ -144,7 +140,7 @@ function Armchair({ params, showLabels, surfaceSlot }: FurnitureProps) {
   );
 }
 
-function Mattress({ params, showLabels, surfaceSlot }: FurnitureProps) {
+function Mattress({ params, showLabels }: FurnitureProps) {
   const w = Number(params.size ?? 90) / 100;
   const both = params.sides === "both";
   return (
@@ -162,7 +158,6 @@ function Mattress({ params, showLabels, surfaceSlot }: FurnitureProps) {
           </mesh>
         )),
       )}
-      {surfaceSlot?.("seat", { w: w - 0.06, d: 1.92, y: 0.242, z: 0 })}
       {showLabels && (
         <>
           <Label position={[0, 0.4, 0.3]}>{both ? "Horní i spodní strana" : "Horní strana"}</Label>
@@ -173,7 +168,7 @@ function Mattress({ params, showLabels, surfaceSlot }: FurnitureProps) {
   );
 }
 
-function Chair({ params, showLabels, surfaceSlot }: FurnitureProps) {
+function Chair({ params, showLabels }: FurnitureProps) {
   const type = params.type ?? "seat";
   const f = FABRICS.microfiber!;
   if (type === "office") {
@@ -191,7 +186,6 @@ function Chair({ params, showLabels, surfaceSlot }: FurnitureProps) {
         <Leg position={[0, 0.25, 0]} h={0.38} r={0.03} color={METAL} />
         <Soft args={[0.5, 0.1, 0.48]} position={[0, 0.48, 0]} color="#4a4f57" roughness={0.9} />
         <Soft args={[0.46, 0.55, 0.08]} position={[0, 0.86, -0.24]} color="#4a4f57" roughness={0.9} />
-        {surfaceSlot?.("seat", { w: 0.42, d: 0.4, y: 0.531, z: 0 })}
         {showLabels && <Label position={[0, 0.68, 0.2]}>Sedák a opěradlo</Label>}
       </group>
     );
@@ -217,7 +211,6 @@ function Chair({ params, showLabels, surfaceSlot }: FurnitureProps) {
           <meshStandardMaterial color={WOOD} roughness={0.6} />
         </mesh>
       )}
-      {surfaceSlot?.("seat", { w: 0.38, d: 0.38, y: 0.536, z: 0 })}
       {showLabels && <Label position={[0, 0.66, 0.2]}>{type === "seatBack" ? "Sedák i opěradlo" : "Sedák"}</Label>}
     </group>
   );

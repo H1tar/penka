@@ -6,7 +6,6 @@ import type { Quote, QuoteLine } from "@/domain/pricing";
 export interface QuoteResponse {
   quote: Quote;
   draftLine: QuoteLine | null;
-  bonus?: { code: string; amount: number } | { error: string };
   minimumOrder: number;
   vatPayer: boolean;
 }
@@ -16,11 +15,11 @@ function strip(items: OrderItemInput[]) {
 }
 
 /** Cena se vždy ptá serveru (s krátkým zpožděním, staré požadavky ruší). */
-export function useQuote(items: OrderItemInput[], draft?: OrderItemInput | null, bonusCode?: string) {
+export function useQuote(items: OrderItemInput[], draft?: OrderItemInput | null) {
   const [data, setData] = useState<QuoteResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const body = JSON.stringify({ items: strip(items), draft: draft ? strip([draft])[0] : undefined, bonusCode: bonusCode || undefined });
+  const body = JSON.stringify({ items: strip(items), draft: draft ? strip([draft])[0] : undefined });
   const ctrl = useRef<AbortController | null>(null);
 
   useEffect(() => {

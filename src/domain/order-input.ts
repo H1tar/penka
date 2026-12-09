@@ -100,21 +100,13 @@ export const orderInputSchema = z.object({
   preferredTime: z.enum(TIME_SLOTS),
   comment: z.string().trim().max(1000).optional(),
   storageInterest: z.boolean().default(false),
-  bonusCode: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .max(20)
-    .optional()
-    .transform((v) => v || undefined),
   consent: z.literal(true, { error: "Bez souhlasu nemůžeme poptávku zpracovat" }),
 });
 export type OrderInput = z.infer<typeof orderInputSchema>;
 export type OrderInputRaw = z.input<typeof orderInputSchema>;
 
-/** Pro výpočet ceny stačí položky (a případně bonus). */
+/** Pro výpočet ceny stačí položky. */
 export const quoteInputSchema = z.object({
   items: z.array(quoteItemSchema).max(MAX_ITEMS),
-  bonusCode: z.string().trim().toUpperCase().max(20).optional(),
 });
 export type QuoteInput = z.infer<typeof quoteInputSchema>;

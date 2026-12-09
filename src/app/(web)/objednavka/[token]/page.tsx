@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CATALOG } from "@/domain/catalog";
 import { TIME_SLOT_LABELS, formatPhone, type TimeSlot } from "@/domain/order-input";
@@ -19,7 +18,7 @@ export default async function CustomerOrderPage(props: PageProps<"/objednavka/[t
   const found = await getOrderByToken(token);
   if (!found) notFound();
   const { order, photoIds } = found;
-  const { company, game } = await getSettings();
+  const { company } = await getSettings();
   const q = order.estimate;
   const justSent = sp.odeslano === "1";
   const firstName = order.customerName.split(" ")[0];
@@ -92,7 +91,6 @@ export default async function CustomerOrderPage(props: PageProps<"/objednavka/[t
         <div className="mt-2 flex flex-col gap-1 border-t-[0.5px] border-border pt-2 text-[14px]">
           {q.minimumOrderSurcharge > 0 && <p className="flex justify-between text-muted"><span>Doplatek do minimální objednávky</span><span className="tabular">{formatCZK(q.minimumOrderSurcharge)}</span></p>}
           {q.travelFee > 0 && <p className="flex justify-between text-muted"><span>Doprava</span><span className="tabular">{formatCZK(q.travelFee)}</span></p>}
-          {q.discount > 0 && <p className="flex justify-between text-muted"><span>Sleva z bonusu</span><span className="tabular">−{formatCZK(q.discount)}</span></p>}
           <p className="flex justify-between text-[17px] font-semibold"><span>Předběžná cena</span><span className="tabular">{q.hasPhotoEstimate ? "od " : ""}{formatCZK(q.total)}</span></p>
         </div>
       </section>
@@ -129,19 +127,6 @@ export default async function CustomerOrderPage(props: PageProps<"/objednavka/[t
         )}
       </section>
 
-      {game.enabled && order.status !== "cancelled" && (
-        <section className="flex items-center gap-4 rounded-[20px] bg-accent-soft p-4" aria-label="Hra">
-          <div className="flex-1">
-            <h2 className="text-[17px] font-semibold">Zkuste si to sami</h2>
-            <p className="text-[14px] text-muted">
-              Přejeďte prstem po skvrnách a vyčistěte pohovku.{game.bonusEnabled && game.bonusAmount > 0 ? ` Za vyčištění dostanete slevu ${formatCZK(game.bonusAmount)} na příští objednávku.` : ""}
-            </p>
-          </div>
-          <Link href={`/objednavka/${token}/hra`} className="tap tap-hover inline-flex min-h-11 items-center rounded-[12px] bg-accent px-6 text-[15px] font-semibold text-on-accent">
-            Hrát
-          </Link>
-        </section>
-      )}
 
       <ShareLink />
       <p className="px-2 text-[13px] text-muted">

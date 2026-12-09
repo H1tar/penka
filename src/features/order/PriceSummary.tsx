@@ -6,7 +6,6 @@ export function PriceSummary({ quote, minimumOrder, vatPayer, className }: { quo
   const rows: [string, string][] = [];
   if (quote.minimumOrderSurcharge > 0) rows.push([`Doplatek do minimální objednávky ${formatCZK(minimumOrder)}`, formatCZK(quote.minimumOrderSurcharge)]);
   if (quote.travelFee > 0) rows.push(["Doprava", formatCZK(quote.travelFee)]);
-  if (quote.discount > 0) rows.push(["Sleva z bonusu", `−${formatCZK(quote.discount)}`]);
   return (
     <div className={cn("flex flex-col gap-2 border-t-[0.5px] border-border pt-4 text-[14px]", className)}>
       {rows.map(([l, v]) => (

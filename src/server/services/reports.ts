@@ -1,16 +1,7 @@
 import "server-only";
-import { count, desc, eq, gte, isNotNull, sql, sum } from "drizzle-orm";
+import { count, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "../db/client";
-import { bonuses, orders, outbox } from "../db/schema";
-
-export async function bonusOverview() {
-  const [issued, redeemed, list] = await Promise.all([
-    db.select({ n: count(), total: sum(bonuses.amount) }).from(bonuses),
-    db.select({ n: count(), total: sum(bonuses.amount) }).from(bonuses).where(isNotNull(bonuses.redeemedOrderId)),
-    db.select().from(bonuses).orderBy(desc(bonuses.createdAt)).limit(20),
-  ]);
-  return { issued: issued[0], redeemed: redeemed[0], list };
-}
+import { orders, outbox } from "../db/schema";
 
 export async function systemOverview() {
   const since = new Date(Date.now() - 30 * 86400_000);

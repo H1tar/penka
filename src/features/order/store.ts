@@ -20,7 +20,6 @@ export interface ContactDraft {
   preferredTime: TimeSlot;
   comment: string;
   storageInterest: boolean;
-  bonusCode: string;
 }
 export interface DraftState {
   items: CartItem[];
@@ -30,7 +29,7 @@ export interface DraftState {
 }
 
 const KEY = "penka:rozpracovano";
-const EMPTY_CONTACT: ContactDraft = { name: "", phone: "", email: "", street: "", city: "", zip: "", preferredDays: [], preferredTime: "any", comment: "", storageInterest: false, bonusCode: "" };
+const EMPTY_CONTACT: ContactDraft = { name: "", phone: "", email: "", street: "", city: "", zip: "", preferredDays: [], preferredTime: "any", comment: "", storageInterest: false };
 
 function uuid() {
   return crypto.randomUUID();
@@ -103,9 +102,9 @@ export const draft = {
     const s = read();
     write({ ...s, contact: { ...s.contact, ...patch } });
   },
-  /** Po úspěšném odeslání: vyprázdnit košík, ponechat kontakt pro příště (bez poznámky a bonusu). */
+  /** Po úspěšném odeslání: vyprázdnit košík, ponechat kontakt pro příště (bez poznámky). */
   completed() {
     const s = read();
-    write({ items: [], contact: { ...s.contact, comment: "", bonusCode: "", preferredDays: [] }, idempotencyKey: uuid() });
+    write({ items: [], contact: { ...s.contact, comment: "", preferredDays: [] }, idempotencyKey: uuid() });
   },
 };

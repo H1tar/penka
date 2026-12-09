@@ -13,8 +13,8 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const parsed = quoteInputSchema.extend({ draft: quoteItemSchema.optional() }).safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Neplatná data pro výpočet ceny." }, { status: 400 });
-  const { items, bonusCode, draft } = parsed.data;
-  const result = await quoteItems(items, bonusCode || undefined);
+  const { items, draft } = parsed.data;
+  const result = await quoteItems(items);
   let draftLine = null;
   if (draft) {
     const { pricing } = await getSettings();

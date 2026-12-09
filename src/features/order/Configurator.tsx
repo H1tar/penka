@@ -61,7 +61,7 @@ export function Configurator({ enabledKinds }: { enabledKinds: ItemKind[] }) {
 
   const count = items.reduce((s, i) => s + i.quantity, 0);
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-40 pt-4 sm:pt-6 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-8 lg:pt-8">
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:pt-6 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-8 lg:pt-8">
       <section aria-labelledby="h-vyber" className="lg:sticky lg:top-20 lg:self-start">
         <h1 id="h-vyber" className="text-[28px] sm:text-[32px] lg:text-[40px]">
           Co vám vyčistíme?
@@ -204,28 +204,27 @@ export function Configurator({ enabledKinds }: { enabledKinds: ItemKind[] }) {
           {quote && items.length > 0 && <PriceSummary quote={quote} minimumOrder={data!.minimumOrder} vatPayer={data!.vatPayer} className="mt-2" />}
           {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
         </div>
-      </section>
-
-      {/* Na počítači lícuje s pravým sloupcem, aby nepřekrývala 3D scénu ani text uprostřed */}
-      <div className="fixed inset-x-0 bottom-0 z-[900] px-4 pb-[max(16px,env(safe-area-inset-bottom))] lg:left-auto lg:right-[max(0px,calc((100vw-1152px)/2))] lg:w-[calc((min(100vw,1152px)-64px)/2.15+32px)]">
-        <div className="glass mx-auto flex max-w-xl lg:max-w-none items-center justify-between gap-4 rounded-[20px] p-2 pl-4 shadow-[0_8px_32px_rgba(0,0,0,0.18)]">
-          <div className="flex flex-col" aria-live="polite">
-            <span className="text-[12px] font-semibold text-muted">
-              {items.length ? `Předběžná cena za ${count} ${plural(count, ["kus", "kusy", "kusů"])}` : "Předběžná cena"}
-            </span>
-            <span className={cn("tabular display text-[22px] font-bold transition-opacity", loading && "opacity-60")}>
-              {quote && items.length ? `${quote.hasPhotoEstimate ? "od " : ""}${formatCZK(quote.total)}` : formatCZK(0)}
-            </span>
+        {/* Drží se u spodního okraje okna, dokud je vidět sloupec s objednávkou; na konci zůstane hned pod souhrnem a nikdy nepřekryje patičku. */}
+        <div className="sticky bottom-[max(16px,env(safe-area-inset-bottom))] z-[900]">
+          <div className="glass mx-auto flex max-w-xl items-center lg:max-w-none justify-between gap-4 rounded-[20px] p-2 pl-4 shadow-[0_8px_32px_rgba(0,0,0,0.18)]">
+            <div className="flex flex-col" aria-live="polite">
+              <span className="text-[12px] font-semibold text-muted">
+                {items.length ? `Předběžná cena za ${count} ${plural(count, ["kus", "kusy", "kusů"])}` : "Předběžná cena"}
+              </span>
+              <span className={cn("tabular display text-[22px] font-bold transition-opacity", loading && "opacity-60")}>
+                {quote && items.length ? `${quote.hasPhotoEstimate ? "od " : ""}${formatCZK(quote.total)}` : formatCZK(0)}
+              </span>
+            </div>
+            {items.length ? (
+              <Link href="/objednat" className="tap tap-hover inline-flex min-h-12 items-center rounded-[12px] bg-primary px-6 text-[15px] font-semibold text-on-primary shadow-[var(--shadow)]">
+                Pokračovat
+              </Link>
+            ) : (
+              <Button disabled>Pokračovat</Button>
+            )}
           </div>
-          {items.length ? (
-            <Link href="/objednat" className="tap tap-hover inline-flex min-h-12 items-center rounded-[12px] bg-primary px-6 text-[15px] font-semibold text-on-primary shadow-[var(--shadow)]">
-              Pokračovat
-            </Link>
-          ) : (
-            <Button disabled>Pokračovat</Button>
-          )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

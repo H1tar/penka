@@ -108,7 +108,6 @@ export default async function OrderDetailPage(props: PageProps<"/kabinet/poptavk
             <div className="mt-2 flex flex-col gap-1 border-t-[0.5px] border-border pt-2 text-[14px] text-muted">
               {q.minimumOrderSurcharge > 0 && <p className="flex justify-between"><span>Doplatek do minima</span><span className="tabular">{formatCZK(q.minimumOrderSurcharge)}</span></p>}
               {q.travelFee > 0 && <p className="flex justify-between"><span>Doprava</span><span className="tabular">{formatCZK(q.travelFee)}</span></p>}
-              {q.discount > 0 && <p className="flex justify-between"><span>Bonus {o.bonusCode}</span><span className="tabular">−{formatCZK(q.discount)}</span></p>}
               <p className="flex justify-between text-[17px] font-semibold text-text"><span>Předběžný odhad</span><span className="tabular">{q.hasPhotoEstimate ? "od " : ""}{formatCZK(q.total)}</span></p>
             </div>
           </section>

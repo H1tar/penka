@@ -1,7 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { Company } from "@/domain/company";
-import type { GameSettings } from "@/domain/game";
 import type { OrderItemInput } from "@/domain/order-input";
 import type { OrderStatus } from "@/domain/order-status";
 import type { Quote } from "@/domain/pricing";
@@ -17,7 +16,6 @@ export const settings = pgTable("settings", {
   id: integer("id").primaryKey().default(1),
   company: jsonb("company").$type<Company>().notNull(),
   pricing: jsonb("pricing").$type<PricingConfig>().notNull(),
-  game: jsonb("game").$type<GameSettings>().notNull(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 });
 
@@ -80,7 +78,6 @@ export const orders = pgTable(
     /** Snímek výpočtu v okamžiku odeslání (ceník se může později změnit) */
     estimate: jsonb("estimate").$type<Quote>().notNull(),
     needsPhotoEstimate: boolean("needs_photo_estimate").notNull().default(false),
-    bonusCode: text("bonus_code"),
     /** Dohoda po telefonu */
     finalPrice: integer("final_price"),
     scheduledAt: ts("scheduled_at"),
@@ -129,27 +126,6 @@ export const orderEvents = pgTable(
     createdAt: ts("created_at").notNull().defaultNow(),
   },
   (t) => [index("order_events_order_idx").on(t.orderId, t.createdAt)],
-);
-
-export const bonuses = pgTable(
-  "bonuses",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    code: text("code").notNull(),
-    amount: integer("amount").notNull(),
-    /** Objednávka, za kterou byl bonus získán (jeden bonus na objednávku) */
-    sourceOrderId: uuid("source_order_id")
-      .notNull()
-      .references(() => orders.id, { onDelete: "cascade" }),
-    phone: text("phone").notNull(),
-    expiresAt: ts("expires_at").notNull(),
-    minOrder: integer("min_order").notNull().default(0),
-    redeemedOrderId: uuid("redeemed_order_id").references(() => orders.id, { onDelete: "set null" }),
-    redeemedAt: ts("redeemed_at"),
-    isDemo: boolean("is_demo").notNull().default(false),
-    createdAt: ts("created_at").notNull().defaultNow(),
-  },
-  (t) => [uniqueIndex("bonuses_code_uq").on(t.code), uniqueIndex("bonuses_source_uq").on(t.sourceOrderId), index("bonuses_phone_idx").on(t.phone)],
 );
 
 /** Fronta odchozích zpráv (e-maily). V DEMO režimu se jen ukládají sem a nic se neodesílá. */

@@ -8,6 +8,13 @@
       "when": 1796831870591,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796836394115,
+      "tag": "0001_remove_game",
+      "breakpoints": true
     }
   ]
 }

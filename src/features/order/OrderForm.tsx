@@ -30,11 +30,10 @@ export function OrderForm({ responsePromise }: { responsePromise: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [showBonus, setShowBonus] = useState(Boolean(contact.bonusCode));
   const [consent, setConsent] = useState(false);
   const hydrated = useIsClient();
   const fileRef = useRef<HTMLInputElement>(null);
-  const { data } = useQuote(items, null, showBonus ? contact.bonusCode : undefined);
+  const { data } = useQuote(items, null);
   const quote = data?.quote;
   const needsPhoto = Boolean(quote?.hasPhotoEstimate) || items.some((i) => CATALOG[i.kind].alwaysPhotoEstimate);
 
@@ -94,7 +93,6 @@ export function OrderForm({ responsePromise }: { responsePromise: string }) {
       preferredTime: contact.preferredTime,
       comment: contact.comment || undefined,
       storageInterest: contact.storageInterest,
-      bonusCode: showBonus && contact.bonusCode ? contact.bonusCode : undefined,
       consent,
     };
     const fd = new FormData();
@@ -226,23 +224,6 @@ export function OrderForm({ responsePromise }: { responsePromise: string }) {
             <input type="checkbox" className="size-5 shrink-0 accent-[var(--accent)]" checked={contact.storageInterest} onChange={(e) => set({ storageInterest: e.target.checked })} />
             <span className="text-[15px]">Zajímá mě i uskladnění nábytku (domluvíme individuálně)</span>
           </label>
-          {!showBonus ? (
-            <button type="button" className="min-h-11 self-start text-[15px] font-semibold text-accent" onClick={() => setShowBonus(true)}>
-              Mám bonusový kód
-            </button>
-          ) : (
-            <div data-field="bonusCode">
-              <Input
-                label="Bonusový kód"
-                placeholder="PENA-XXXXXX"
-                autoCapitalize="characters"
-                value={contact.bonusCode}
-                onChange={(e) => set({ bonusCode: e.target.value.toUpperCase() })}
-                error={errors.bonusCode || (data?.bonus && "error" in data.bonus ? data.bonus.error : undefined)}
-                hint={data?.bonus && "amount" in data.bonus ? `Sleva ${formatCZK(data.bonus.amount)} se odečte.` : "Kód platí pro telefon, na který byl vydán."}
-              />
-            </div>
-          )}
         </div>
       </div>
 
